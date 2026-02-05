@@ -18,7 +18,6 @@ from public_api_sdk import PublicApiClient, PublicApiClientConfiguration
 
 # Configuration
 STATE_FILE = Path(__file__).parent / ".btc_strategy_state.json"
-DEFAULT_ACCOUNT_ID = os.environ.get("PUBLIC_COM_ACCOUNT_ID", "5LO77775")
 
 
 def load_state():
@@ -69,9 +68,11 @@ def run_strategy(notional_amount, buy_price, sell_price, account_id=None):
         notional_amount: Dollar amount to trade (e.g., 100.00)
         buy_price: Price threshold to buy (e.g., 70000.00)
         sell_price: Price target to sell (e.g., 75000.00)
-        account_id: Public.com account ID (defaults to env var)
+        account_id: Public.com account ID (defaults to PUBLIC_COM_ACCOUNT_ID env var)
     """
-    account_id = account_id or DEFAULT_ACCOUNT_ID
+    account_id = account_id or os.environ.get("PUBLIC_COM_ACCOUNT_ID")
+    if not account_id:
+        raise ValueError("Account ID must be provided via --account-id or PUBLIC_COM_ACCOUNT_ID env var")
     
     # Initialize Public.com client
     config = PublicApiClientConfiguration()
